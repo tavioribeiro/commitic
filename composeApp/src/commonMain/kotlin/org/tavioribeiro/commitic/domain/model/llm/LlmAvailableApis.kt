@@ -8,7 +8,8 @@ enum class LlmAvailableApis(val value: String, val displayName: String) {
     DEEPSEEK("deepseek", "DeepSeek"),
     CLAUDE("claude", "Claude"),
     QWEN("qwen", "Qwen"),
-    HUGGING_FACE("hugging_face", "Hugging Face");
+    HUGGING_FACE("hugging_face", "Hugging Face"),
+    OPENCODE("opencode", "OpenCode");
 
     
     companion object {

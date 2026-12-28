@@ -91,6 +91,7 @@ class LlmsTabViewModel(
                                     LlmAvailableApis.CLAUDE.value -> Res.drawable.image_claude_dark
                                     LlmAvailableApis.QWEN.value -> Res.drawable.image_qwen_dark
                                     LlmAvailableApis.HUGGING_FACE.value -> Res.drawable.image_hugginface_dark
+                                    LlmAvailableApis.OPENCODE.value -> Res.drawable.icon_llm
                                     else -> Res.drawable.icon_llm
                                 }
                             )

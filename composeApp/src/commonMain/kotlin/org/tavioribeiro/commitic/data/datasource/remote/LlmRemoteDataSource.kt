@@ -18,11 +18,15 @@ import org.tavioribeiro.commitic.data.model.apis.QwenInput
 import org.tavioribeiro.commitic.data.model.apis.QwenRequest
 import org.tavioribeiro.commitic.domain.model.llm.LlmAvailableApis
 import org.tavioribeiro.commitic.domain.model.llm.LlmDomainModel
+import kotlin.random.Random
 
 
 
 
 class LlmRemoteDataSource(private val client: HttpClient)  {
+
+    private val openCodeSessionId: String =
+        "ses_" + Random.nextLong().toULong().toString(16).padStart(16, '0')
 
      suspend fun generateCommit(prompt: String, llmDomainModel: LlmDomainModel): String {
 
@@ -32,6 +36,15 @@ class LlmRemoteDataSource(private val client: HttpClient)  {
             LlmAvailableApis.GROQ -> postOpenAiCompatible("https://api.groq.com/openai/v1/chat/completions", prompt, llmDomainModel)
             LlmAvailableApis.DEEPSEEK -> postOpenAiCompatible("https://api.deepseek.com/chat/completions", prompt, llmDomainModel)
             LlmAvailableApis.OPEN_ROUTER -> postOpenAiCompatible("https://openrouter.ai/api/v1/chat/completions", prompt, llmDomainModel)
+            LlmAvailableApis.OPENCODE -> postOpenAiCompatible(
+                url = "https://opencode.ai/inference/go/openai/v1/chat/completions",
+                prompt = prompt,
+                config = llmDomainModel,
+                extraHeaders = mapOf(
+                    "User-Agent" to "commitic/1.0",
+                    "x-opencode-session" to openCodeSessionId
+                )
+            )
             LlmAvailableApis.GEMINI -> callGeminiApi(prompt, llmDomainModel)
             LlmAvailableApis.QWEN -> callQwenApi(prompt, llmDomainModel)
             LlmAvailableApis.CLAUDE -> callClaudeApi(prompt, llmDomainModel)
@@ -70,13 +83,19 @@ class LlmRemoteDataSource(private val client: HttpClient)  {
          return apiResponse.choices.firstOrNull()?.message?.content?: throw Exception("A resposta da API não é válida.")
     }
 
-    private suspend fun postOpenAiCompatible(url: String, prompt: String, config: LlmDomainModel): HttpResponse {
+    private suspend fun postOpenAiCompatible(
+        url: String,
+        prompt: String,
+        config: LlmDomainModel,
+        extraHeaders: Map<String, String> = emptyMap()
+    ): HttpResponse {
         val requestBody = OpenAiRequest(
             model = config.model,
             messages = listOf(Message(role = "user", content = prompt))
         )
         return client.post(url) {
             header(HttpHeaders.Authorization, "Bearer ${config.apiToken}")
+            extraHeaders.forEach { (name, value) -> header(name, value) }
             contentType(ContentType.Application.Json)
             setBody(requestBody)
         }
